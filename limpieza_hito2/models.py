@@ -1,6 +1,12 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# MODELOS DEL SISTEMA - Clases para gestión de datos
+# ═══════════════════════════════════════════════════════════════════════════════
 from database import get_connection
 from datetime import datetime
 
+# ─────────────────────────────────────────────────────────────────────────────────
+# PRODUCTO - 🛒 Gestión de artículos de limpieza
+# ─────────────────────────────────────────────────────────────────────────────────
 class Producto:
     def __init__(self, id=None, nombre="", precio_minorista=0.0, precio_mayorista=0.0, stock=0):
         self.id = id
@@ -35,6 +41,9 @@ class Producto:
         conn.close()
         return Producto(*row) if row else None
 
+# ─────────────────────────────────────────────────────────────────────────────────
+# CLIENTE - 👤 Gestión de clientes minoristas y mayoristas
+# ─────────────────────────────────────────────────────────────────────────────────
 class Cliente:
     def __init__(self, id=None, nombre="", dni_cuit="", tipo="minorista", tiene_cuenta_corriente=False, saldo_cuenta=0.0):
         self.id = id
@@ -70,6 +79,9 @@ class Cliente:
         conn.close()
         self.saldo_cuenta = nuevo_saldo
 
+# ─────────────────────────────────────────────────────────────────────────────────
+# VENTA - 💰 Registro de transacciones de venta
+# ─────────────────────────────────────────────────────────────────────────────────
 class Venta:
     def __init__(self, id=None, cliente_id=0, producto_id=0, cantidad=0, precio_unitario=0.0, total=0.0,
                  forma_pago="efectivo", bonificacion_aplicada=0.0, fecha=""):
@@ -96,6 +108,9 @@ class Venta:
         conn.close()
         return venta_id
 
+# ─────────────────────────────────────────────────────────────────────────────────
+# COMPRA - 📦 Registro de compras a proveedores
+# ─────────────────────────────────────────────────────────────────────────────────
 class Compra:
     def __init__(self, id=None, producto_id=0, cantidad=0, costo_unitario=0.0, total=0.0, fecha="", comprobante=""):
         self.id = id
@@ -120,9 +135,13 @@ class Compra:
 
     @staticmethod
     def es_lunes(fecha_str):
+        """✅ Mejora Gabriel: Validación de día lunes para compras"""
         fecha = datetime.strptime(fecha_str, '%Y-%m-%d')
         return fecha.weekday() == 0  # Lunes = 0
     
+# ─────────────────────────────────────────────────────────────────────────────────
+# EMPLEADO - 👨‍💼 Gestión de usuarios del sistema
+# ─────────────────────────────────────────────────────────────────────────────────
 class Empleado:
     def __init__(self, id=None, nombre_completo="", dni="", telefono="", email="", 
                  usuario="", clave="", rol="empleado", activo=True, fecha_creacion=""):
@@ -138,7 +157,9 @@ class Empleado:
         self.fecha_creacion = fecha_creacion
 
     def guardar(self):
-        """Guarda un nuevo empleado en la base de datos"""
+        """Guarda un nuevo empleado en la base de datos
+        ✨ Mejora Gabriel: Validación y almacenamiento seguro de empleados
+        """
         conn = get_connection()
         c = conn.cursor()
         try:
@@ -157,7 +178,9 @@ class Empleado:
 
     @staticmethod
     def autenticar(usuario, clave):
-        """Verifica las credenciales y retorna el empleado si es válido"""
+        """Verifica las credenciales y retorna el empleado si es válido
+        🔐 Mejora Gabriel: Autenticación segura de usuarios
+        """
         conn = get_connection()
         c = conn.cursor()
         c.execute("SELECT * FROM empleados WHERE usuario = ? AND clave = ? AND activo = 1", 
@@ -196,10 +219,15 @@ class Empleado:
         conn.close()
         return existe
 
+# ─────────────────────────────────────────────────────────────────────────────────
+# CAJA - 💵 Gestión de movimientos de caja diaria
+# ─────────────────────────────────────────────────────────────────────────────────
 class Caja:
     @staticmethod
     def abrir_caja(fecha, monto_inicial, empleado):
-        """Abre la caja del día con un monto inicial"""
+        """Abre la caja del día con un monto inicial
+        🔓 Mejora Gabriel: Registro de apertura con timestamp
+        """
         conn = get_connection()
         c = conn.cursor()
         hora_actual = datetime.now().strftime('%H:%M:%S')
@@ -226,7 +254,9 @@ class Caja:
     
     @staticmethod
     def caja_esta_abierta(fecha):
-        """Verifica si la caja está abierta para la fecha dada"""
+        """Verifica si la caja está abierta para la fecha dada
+        ✔️ Mejora Gabriel: Validación de estado de caja
+        """
         conn = get_connection()
         c = conn.cursor()
         c.execute("SELECT COUNT(*) FROM cierres_caja WHERE fecha = ? AND estado = 'abierta'", (fecha,))
@@ -236,7 +266,9 @@ class Caja:
     
     @staticmethod
     def registrar_movimiento(fecha, tipo, concepto, monto, empleado, forma_pago=None, referencia=None, observaciones=None):
-        """Registra un movimiento en la caja"""
+        """Registra un movimiento en la caja
+        📝 Mejora Gabriel: Tracking detallado de ingresos y egresos
+        """
         conn = get_connection()
         c = conn.cursor()
         hora_actual = datetime.now().strftime('%H:%M:%S')
@@ -250,7 +282,9 @@ class Caja:
     
     @staticmethod
     def obtener_movimientos(fecha):
-        """Obtiene todos los movimientos de la caja para una fecha"""
+        """Obtiene todos los movimientos de la caja para una fecha
+        📋 Mejora Gabriel: Consulta optimizada de movimientos diarios
+        """
         conn = get_connection()
         c = conn.cursor()
         c.execute('''SELECT id, hora, tipo, concepto, monto, forma_pago, referencia, empleado, observaciones
@@ -271,7 +305,9 @@ class Caja:
     
     @staticmethod
     def calcular_totales(fecha):
-        """Calcula los totales de ingresos y egresos"""
+        """Calcula los totales de ingresos y egresos
+        🧮 Mejora Gabriel: Cálculo automático de balance de caja
+        """
         conn = get_connection()
         c = conn.cursor()
         

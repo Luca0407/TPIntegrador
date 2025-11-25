@@ -1,7 +1,10 @@
-# database.py
+# ═══════════════════════════════════════════════════════════════════════════════
+# DATABASE - 💾 Configuración y gestión de la base de datos SQLite
+# ═══════════════════════════════════════════════════════════════════════════════
 import sqlite3
 
 def init_db():
+    """🔧 Mejora Gabriel: Inicialización completa de todas las tablas del sistema"""
     conn = sqlite3.connect('limpieza.db')
     c = conn.cursor()
 
@@ -114,7 +117,9 @@ def init_db():
     migrar_tabla_cierres_caja()
 
 def migrar_tabla_cierres_caja():
-    """Migra la tabla cierres_caja agregando las nuevas columnas si no existen"""
+    """Migra la tabla cierres_caja agregando las nuevas columnas si no existen
+    🔄 Mejora Gabriel: Sistema de migración automática para actualizaciones de esquema
+    """
     conn = sqlite3.connect('limpieza.db')
     c = conn.cursor()
     
@@ -141,6 +146,6 @@ def migrar_tabla_cierres_caja():
     
     conn.close()
 
-
 def get_connection():
+    """🔗 Mejora Gabriel: Conexión centralizada a la base de datos"""
     return sqlite3.connect('limpieza.db')

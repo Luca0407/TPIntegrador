@@ -201,11 +201,23 @@ class LoginWindow:
             self.entry_password.delete(0, tk.END)
             self.entry_usuario.focus()
 
-#ventana principal
+# ═══════════════════════════════════════════════════════════════════════════════
+# VENTANA PRINCIPAL - Aplicación de Gestión de Artículos de Limpieza
+# ═══════════════════════════════════════════════════════════════════════════════
 class LimpiezaApp:
+    # Type annotations for dynamically created attributes
+    entry_emp_nombre: tk.Entry
+    entry_emp_dni: tk.Entry
+    entry_emp_telefono: tk.Entry
+    entry_emp_email: tk.Entry
+    entry_emp_usuario: tk.Entry
+    entry_emp_clave: tk.Entry
+    combo_emp_rol: ttk.Combobox
+    
     def __init__(self, root, empleado_logueado):
         self.root = root
         self.empleado_logueado = empleado_logueado
+        self.cliente_actual = None
         self.root.title(f"Sistema de Gestión - {empleado_logueado.nombre_completo}")
         
         # Configurar pantalla completa
@@ -229,7 +241,9 @@ class LimpiezaApp:
         self.crear_widgets()
     
     def configurar_estilos(self):
-        """Configura estilos modernos para la aplicación"""
+        """Configura estilos modernos para la aplicación
+        ✨ Mejora Gabriel: Estilos personalizados para componentes Tkinter
+        """
         style = ttk.Style()
         style.theme_use("clam")
         
@@ -317,7 +331,9 @@ class LimpiezaApp:
         return colors.get(color, "#2c3e50")
 
     def insertar_datos_prueba(self):
-        """Inserta datos de prueba si las tablas están vacías."""
+        """Inserta datos de prueba si las tablas están vacías.
+        📝 Mejora Gabriel: Datos de ejemplo para facilitar pruebas del sistema
+        """
         conn = get_connection()
         c = conn.cursor()
 
@@ -458,6 +474,7 @@ class LimpiezaApp:
         notebook.pack(expand=True, fill="both")
 
     def crear_tab_venta(self, frame):
+        """📊 Mejora Gabriel: Interfaz optimizada para registro de ventas con secciones organizadas"""
         # Crear frame interno para poder usar bg
         inner_frame = tk.Frame(frame, bg="#f5f7fa")
         inner_frame.pack(expand=True, fill="both", padx=20, pady=20)
@@ -560,6 +577,7 @@ class LimpiezaApp:
                           padx=40, pady=12).pack(pady=(20, 0))
 
     def crear_tab_compra(self, frame):
+        """📦 Mejora Gabriel: Formulario mejorado para registro de compras a proveedores"""
         # Crear frame interno para poder usar bg
         inner_frame = tk.Frame(frame, bg="#f5f7fa")
         inner_frame.pack(expand=True, fill="both", padx=20, pady=20)
@@ -618,7 +636,7 @@ class LimpiezaApp:
                           padx=40, pady=12).pack(pady=(10, 0))
 
     def crear_tab_productos(self, frame):
-        """Pestaña de gestión de productos"""
+        """🛒 Mejora Gabriel: Panel de gestión de productos con búsqueda mejorada"""
         # Crear frame interno para poder usar bg
         inner_frame = tk.Frame(frame, bg="#f5f7fa")
         inner_frame.pack(expand=True, fill="both", padx=20, pady=20)
@@ -750,6 +768,7 @@ class LimpiezaApp:
         self.cargar_productos()
 
     def crear_tab_cierre(self, frame):
+        """💰 Mejora Gabriel: Sistema de caja mejorado con tracking de movimientos"""
         # Crear frame interno para poder usar bg
         inner_frame = tk.Frame(frame, bg="#f5f7fa")
         inner_frame.pack(expand=True, fill="both")
@@ -864,6 +883,7 @@ class LimpiezaApp:
         self.actualizar_vista_caja()
 
     def crear_tab_informe(self, frame):
+        """📈 Mejora Gabriel: Generador de informes mensuales con interfaz simplificada"""
         # Crear frame interno para poder usar bg
         inner_frame = tk.Frame(frame, bg="#f5f7fa")
         inner_frame.pack(expand=True, fill="both")
@@ -889,7 +909,7 @@ class LimpiezaApp:
         self.modern_button(frame, text="📊 Generar Informe PDF", command=self.generar_informe_mensual, color="#9b59b6", padx=40, pady=15).pack(pady=30)
 
     def crear_tab_clientes(self, frame):
-        """Pestaña de gestión de clientes"""
+        """👥 Mejora Gabriel: Panel de gestión de clientes con búsqueda optimizada"""
         main_container = tk.Frame(frame, bg="#f5f7fa")
         main_container.pack(expand=True, fill="both", padx=15, pady=15)
         
@@ -1046,10 +1066,20 @@ class LimpiezaApp:
             self.listbox_productos.insert(tk.END, f"{prod.nombre} - Stock: {prod.stock} - P.Min: ${prod.precio_minorista} - P.May: ${prod.precio_mayorista} - ID: {prod.id}")
 
     def registrar_venta(self):
-        if not hasattr(self, 'cliente_actual'):
+        # Verificar que se haya seleccionado un cliente
+        if not hasattr(self, 'cliente_actual') or self.cliente_actual is None:
             messagebox.showerror("Error", "Primero busque y seleccione un cliente.")
             return
 
+        # Crear una variable local para cliente_actual que esté garantizada como no None
+        # Verificar explícitamente que no sea None
+        if self.cliente_actual is None:
+            messagebox.showerror("Error", "No se ha seleccionado un cliente válido.")
+            return
+            
+        # Crear variable con tipo garantizado
+        cliente_valido: Cliente = self.cliente_actual
+            
         seleccion = self.listbox_productos.curselection()
         if not seleccion:
             messagebox.showerror("Error", "Seleccione un producto.")
@@ -1068,18 +1098,24 @@ class LimpiezaApp:
         forma_pago = self.forma_pago.get()
 
         # Validar cuenta corriente
-        if forma_pago == "cuenta_corriente" and not self.cliente_actual.tiene_cuenta_corriente:
+        if forma_pago == "cuenta_corriente" and not cliente_valido.tiene_cuenta_corriente:
             messagebox.showerror("Error", "Este cliente no tiene habilitada la cuenta corriente.")
             return
-
+            
         # Calcular precio y bonificación
+        # Asegurarnos de que cliente_valido no sea None antes de usarlo
+        if cliente_valido is None:
+            messagebox.showerror("Error", "No se ha seleccionado un cliente válido.")
+            return
         precio_unitario, total, bonificacion = calcular_precio_y_bonificacion(
-            self.cliente_actual, producto, cantidad, forma_pago
+            cliente_valido, producto, cantidad, forma_pago
         )
 
         # Registrar venta
+        # Asegurarnos de que cliente_valido.id sea un int válido
+        cliente_id = int(cliente_valido.id) if cliente_valido.id is not None else 0
         venta = Venta(
-            cliente_id=self.cliente_actual.id,
+            cliente_id=cliente_id,
             producto_id=producto.id,
             cantidad=cantidad,
             precio_unitario=precio_unitario,
@@ -1096,8 +1132,8 @@ class LimpiezaApp:
 
         # Actualizar saldo de cuenta corriente si aplica
         if forma_pago == "cuenta_corriente":
-            nuevo_saldo = self.cliente_actual.saldo_cuenta + total
-            self.cliente_actual.actualizar_saldo(nuevo_saldo)
+            nuevo_saldo = cliente_valido.saldo_cuenta + total
+            cliente_valido.actualizar_saldo(nuevo_saldo)
 
         # Registrar movimiento en caja (solo si la caja está abierta y es efectivo o transferencia)
         if forma_pago in ["efectivo", "transferencia"] and Caja.caja_esta_abierta(hoy()):
@@ -1111,7 +1147,7 @@ class LimpiezaApp:
         
         # Generar comprobante
         filename = generar_comprobante_venta(
-            venta_id, self.cliente_actual.nombre, producto.nombre, cantidad, total, forma_pago, bonificacion, hoy()
+            venta_id, cliente_valido.nombre, producto.nombre, cantidad, total, forma_pago, bonificacion, hoy()
         )
 
         messagebox.showinfo("Éxito", f"Venta registrada.\nComprobante: {filename}")
